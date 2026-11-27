@@ -1,0 +1,21 @@
+name: Build Portable Windows 7-11 EXE
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile Static Win32 Binary
+        run: |
+          mkdir build
+          g++ -O2 -std=c++17 -D_WIN32_WINNT=0x0601 -DWINVER=0x0601 -DNOMINMAX -DUNICODE -D_UNICODE src/cyber_hud.cpp -o build/DemetriosCyberHUD.exe -static -static-libgcc -static-libstdc++ -mwindows -municode -luser32 -lgdi32 -lpsapi -liphlpapi -lws2_32
+      - name: Upload Portable EXE Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DemetriosCyberHUD-Win7-11-Portable
+          path: build/DemetriosCyberHUD.exe
